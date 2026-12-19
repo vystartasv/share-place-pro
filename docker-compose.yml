@@ -1,0 +1,18 @@
+services:
+  share-place:
+    build: .
+    ports:
+      - "${PORT:-3000}:3000"
+    environment:
+      - PORT=3000
+      - PUBLIC_BASE_URL=${PUBLIC_BASE_URL:-http://localhost:3000}
+      - DEFAULT_TTL_SECONDS=${DEFAULT_TTL_SECONDS:-3600}
+      - DEFAULT_MAX_DOWNLOADS=${DEFAULT_MAX_DOWNLOADS:-3}
+      - POW_DIFFICULTY_BITS=${POW_DIFFICULTY_BITS:-12}
+      - STORAGE_DIR=/app/data/chunks
+    volumes:
+      - share_place_chunks:/app/data/chunks
+    restart: unless-stopped
+
+volumes:
+  share_place_chunks:

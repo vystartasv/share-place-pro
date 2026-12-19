@@ -1,0 +1,22 @@
+{
+  "name": "Share Place",
+  "short_name": "SharePlace",
+  "description": "Zero-install, end-to-end encrypted ephemeral file drops.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0f172a",
+  "theme_color": "#2563eb",
+  "share_target": {
+    "action": "/?shared=1",
+    "method": "POST",
+    "enctype": "multipart/form-data",
+    "params": {
+      "files": [
+        {
+          "name": "file",
+          "accept": ["*/*"]
+        }
+      ]
+    }
+  }
+}

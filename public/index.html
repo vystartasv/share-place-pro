@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Share Place — SPX1 Ephemeral E2EE Drop</title>
+  <link rel="manifest" href="/manifest.json">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <main class="shell">
+    <header class="topbar">
+      <div class="brand">
+        <span class="dot" aria-hidden="true"></span>
+        <h1>Share Place</h1>
+      </div>
+      <nav class="tabs" aria-label="Mode">
+        <button id="tab-send" class="tab active" type="button">Send</button>
+        <button id="tab-collect" class="tab" type="button">Collect</button>
+      </nav>
+    </header>
+
+    <!-- SEND VIEW -->
+    <section id="view-send" class="card">
+      <div id="sender-auth-wrap" class="field hidden">
+        <span>Sender Access Passcode Required (Anti-Abuse Gate)</span>
+        <div class="copy-row">
+          <input id="sender-passcode" type="password" placeholder="Enter sender invite passcode">
+          <button id="btn-sender-unlock" class="btn secondary" type="button">Unlock</button>
+        </div>
+      </div>
+
+      <div id="dropzone" class="dropzone" tabindex="0" role="button" aria-label="Select or drop a file">
+        <input id="file-input" type="file" hidden>
+        <div class="drop-title">Drop a file here or click to choose</div>
+        <div class="drop-sub">Encrypted in SPX1 frames in your browser before upload. Zero server knowledge.</div>
+      </div>
+
+      <div id="selected-file" class="file-pill hidden"></div>
+
+      <div class="options-grid">
+        <label class="field">
+          <span>Expires in</span>
+          <select id="opt-ttl">
+            <option value="900">15 minutes</option>
+            <option value="3600" selected>1 hour</option>
+            <option value="21600">6 hours</option>
+            <option value="86400">24 hours</option>
+          </select>
+        </label>
+        <label class="field">
+          <span>Max downloads</span>
+          <select id="opt-max-dl">
+            <option value="1">1 (Burn after read)</option>
+            <option value="3" selected>3 downloads</option>
+            <option value="10">10 downloads</option>
+          </select>
+        </label>
+        <label class="field">
+          <span>Optional PIN</span>
+          <input id="opt-pin" type="password" inputmode="numeric" maxlength="12" placeholder="None (optional)">
+        </label>
+      </div>
+
+      <button id="btn-upload" class="btn primary" type="button" disabled>Encrypt &amp; Create Drop</button>
+
+      <div id="send-progress" class="progress-wrap hidden">
+        <div class="progress-bar"><div id="send-progress-fill" class="progress-fill"></div></div>
+        <div id="send-status" class="status-text">Encrypting...</div>
+      </div>
+
+      <div id="share-result" class="share-result hidden">
+        <div class="qr-row">
+          <div id="qr-container" class="qr-box" aria-label="QR Code for this drop"></div>
+          <div class="share-meta">
+            <div class="label">Short Code</div>
+            <div id="result-code" class="code-badge"></div>
+            <div class="label">Direct Link (key stays in #fragment)</div>
+            <div class="copy-row">
+              <input id="result-url" type="text" readonly>
+              <button id="btn-copy" class="btn secondary" type="button">Copy</button>
+            </div>
+            <div class="action-row">
+              <button id="btn-native-share" class="btn secondary hidden" type="button">Share...</button>
+              <button id="btn-revoke" class="btn danger" type="button">Burn Drop Now</button>
+              <button id="btn-new-drop" class="btn ghost" type="button">New Drop</button>
+            </div>
+          </div>
+        </div>
+        <div id="live-peer-status" class="hint-bar">SPX1 encrypted frames ready. Receiver can scan QR (opens iOS App Clip / Instant App / Web) anytime before expiry.</div>
+      </div>
+    </section>
+
+    <!-- COLLECT VIEW -->
+    <section id="view-collect" class="card hidden">
+      <div id="code-lookup-panel">
+        <h2>Collect a Drop</h2>
+        <p class="muted">Enter a short code (for example <code>42-amber-comet</code>) and paste the key if shared separately, or scan a QR link directly.</p>
+        <div class="field">
+          <span>Short Code or Drop URL</span>
+          <input id="collect-input" type="text" placeholder="e.g. 42-amber-comet or https://...">
+        </div>
+        <div class="field">
+          <span>Key Fragment (if using short code without URL)</span>
+          <input id="collect-key-input" type="text" placeholder="Paste key after # (optional if full URL)">
+        </div>
+        <button id="btn-lookup" class="btn primary" type="button">Find Drop</button>
+      </div>
+
+      <div id="claim-panel" class="hidden">
+        <h2>Encrypted Drop Ready</h2>
+        <div id="claim-meta" class="file-pill"></div>
+
+        <div id="claim-pin-wrap" class="field hidden">
+          <span>Receiver PIN required (3 attempts max)</span>
+          <input id="claim-pin" type="password" inputmode="numeric" maxlength="12" placeholder="Enter PIN">
+        </div>
+
+        <div class="action-row">
+          <button id="btn-claim" class="btn primary" type="button">Unlock &amp; Download</button>
+          <button id="btn-report-abuse" class="btn danger" type="button">Report Abuse</button>
+        </div>
+
+        <div id="collect-progress" class="progress-wrap hidden">
+          <div class="progress-bar"><div id="collect-progress-fill" class="progress-fill"></div></div>
+          <div id="collect-status" class="status-text">Solving bot-gate challenge...</div>
+        </div>
+      </div>
+
+      <div id="collect-error" class="error-box hidden"></div>
+    </section>
+
+    <footer class="foot">
+      <span>SPX1 Streaming E2EE</span>
+      <span>·</span>
+      <span>Anti-Abuse Claim Gate</span>
+      <span>·</span>
+      <span>iOS App Clip &amp; Web Ready</span>
+    </footer>
+  </main>
+
+  <script type="module" src="/app.js"></script>
+</body>
+</html>

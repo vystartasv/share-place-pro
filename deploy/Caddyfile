@@ -1,0 +1,21 @@
+# Automatic Let's Encrypt HTTPS reverse proxy for Share Place
+# Replace share.example.com with your real domain pointing to this server.
+
+{$DOMAIN:share.example.com} {
+  encode zstd gzip
+
+  header {
+    Strict-Transport-Security "max-age=31536000; includeSubDomains; preload"
+    X-Content-Type-Options "nosniff"
+    Referrer-Policy "no-referrer"
+  }
+
+  # Disable buffering on SSE live-relay endpoints
+  @sse path /api/drops/*/events
+  reverse_proxy @sse share-place:3000 {
+    flush_interval -1
+  }
+
+  # Standard API & static PWA assets
+  reverse_proxy share-place:3000
+}

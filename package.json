@@ -1,0 +1,24 @@
+{
+  "name": "share-place",
+  "version": "1.0.0",
+  "description": "Zero-install, end-to-end encrypted ephemeral file drop (Upgraded Solution 3: Chunked E2EE, Explicit Claim Gate, PAKE/PIN Lockout, WebRTC Fast-Path, PWA Share Target).",
+  "type": "module",
+  "main": "server/index.js",
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "scripts": {
+    "start": "node server/index.js",
+    "dev": "node --watch server/index.js",
+    "test": "node --test test/share-place.test.js"
+  },
+  "keywords": [
+    "file-sharing",
+    "e2ee",
+    "airdrop",
+    "webrtc",
+    "pwa",
+    "ephemeral"
+  ],
+  "license": "MIT"
+}

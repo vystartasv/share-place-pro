@@ -1,0 +1,56 @@
+# Production stack: Share Place (SPX1) + Redis 7 (TTL store) + Caddy (Auto-HTTPS)
+# Usage:
+#   DOMAIN=share.yourdomain.com S3_ENDPOINT=... S3_BUCKET=... S3_ACCESS_KEY_ID=... S3_SECRET_ACCESS_KEY=... \
+#   docker compose -f docker-compose.prod.yml up --build -d
+
+services:
+  caddy:
+    image: caddy:2-alpine
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      - DOMAIN=${DOMAIN:-share.example.com}
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - share-place
+    restart: unless-stopped
+
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--maxmemory", "256mb", "--maxmemory-policy", "volatile-ttl", "--appendonly", "yes"]
+    volumes:
+      - redis_data:/data
+    restart: unless-stopped
+
+  share-place:
+    build: .
+    environment:
+      - PORT=3000
+      - PUBLIC_BASE_URL=https://${DOMAIN:-share.example.com}
+      - STORE_DRIVER=redis
+      - REDIS_URL=redis://redis:6379
+      - STORAGE_DRIVER=${STORAGE_DRIVER:-s3}
+      - S3_ENDPOINT=${S3_ENDPOINT}
+      - S3_REGION=${S3_REGION:-auto}
+      - S3_BUCKET=${S3_BUCKET}
+      - S3_ACCESS_KEY_ID=${S3_ACCESS_KEY_ID}
+      - S3_SECRET_ACCESS_KEY=${S3_SECRET_ACCESS_KEY}
+      - REQUIRE_SENDER_AUTH=${REQUIRE_SENDER_AUTH:-true}
+      - SENDER_AUTH_SECRET=${SENDER_AUTH_SECRET}
+      - SENDER_INVITE_PASSCODE=${SENDER_INVITE_PASSCODE}
+      - APPLE_TEAM_ID=${APPLE_TEAM_ID}
+      - APPLE_BUNDLE_ID=${APPLE_BUNDLE_ID:-com.example.shareplace.Clip}
+      - ANDROID_PACKAGE_NAME=${ANDROID_PACKAGE_NAME:-com.example.shareplace}
+      - ANDROID_SHA256_CERT=${ANDROID_SHA256_CERT}
+    depends_on:
+      - redis
+    restart: unless-stopped
+
+volumes:
+  caddy_data:
+  caddy_config:
+  redis_data:
